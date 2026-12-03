@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MED ROUTE — Hospital Navigation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --teal-dark: #0e4d5a;
+      --teal-main: #126778;
+      --teal-bright: #17a2a8;
+      --teal-mint: #6ee7b7;
+      --teal-mint-bg: #a7f3d0;
+      --navy-text: #102a43;
+      --slate-muted: #486581;
+      --bg-page: #f2f8fa;
+      --white: #ffffff;
+      --border: #d9e2ec;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --blue-edit: #0284c7;
+      --blue-edit-bg: #e0f2fe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background-color: var(--bg-page); color: var(--navy-text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* =========================================================
+       ROOM 1: USER INTERFACE
+    ========================================================= */
+    #userRoom { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Header */
+    .user-navbar {
+      background: var(--white);
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand-logo { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .cross-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, #1cb5ac, #0e5a68);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1.5rem; font-weight: 800;
+      box-shadow: 0 3px 8px rgba(14, 90, 104, 0.25);
+    }
+    .brand-text h1 { font-size: 1.35rem; font-weight: 800; color: var(--navy-text); letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-text span { font-size: 0.78rem; color: var(--slate-muted); font-weight: 500; }
+
+    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--navy-text);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: 0.2s;
+    }
+    .nav-link:hover { background: #e6f4f6; color: var(--teal-dark); }
+    .nav-link.active { background: var(--teal-dark); color: var(--white); }
+
+    .admin-entry-btn {
+      margin-left: 10px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      border: 1.5px solid var(--teal-dark);
+      background: transparent;
+      color: var(--teal-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .admin-entry-btn:hover { background: var(--teal-dark); color: white; }
+
+    /* Hero Banner */
+    .hero-section {
+      background: linear-gradient(115deg, #e5f4f7 0%, #cce9ef 55%, #b3dfe8 100%);
+      padding: 36px 40px 48px;
+      position: relative;
+      border-bottom: 1px solid #cbe4ea;
+    }
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero-copy h2 {
+      font-size: 2.45rem;
+      font-weight: 800;
+      color: var(--navy-text);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .hero-copy p { font-size: 1.12rem; color: var(--slate-muted); font-weight: 500; }
+
+    .hospital-building-art {
+      background: rgba(255,255,255,0.75);
+      border: 2px solid rgba(255,255,255,0.95);
+      border-radius: 16px;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 25px rgba(14, 77, 90, 0.1);
+    }
+    .hospital-building-art .plus-badge {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--teal-dark); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; font-weight: 800;
+    }
+    .hospital-building-art span { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.06em; color: var(--teal-dark); }
+
+    /* Main Route Search & Map Card */
+    .user-content { max-width: 1180px; width: 100%; margin: -28px auto 30px; padding: 0 20px; z-index: 10; flex: 1; }
+    .search-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 10px 25px rgba(16, 42, 67, 0.08);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 200px auto;
+      gap: 16px;
+      align-items: end;
+    }
+    @media (max-width: 920px) { .search-card { grid-template-columns: 1fr; } }
+
+    .input-box label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.88rem; font-weight: 700; color: var(--navy-text);
+      margin-bottom: 6px;
+    }
+    .input-box select {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #f8fafc;
+      font-size: 0.96rem; font-weight: 600; color: var(--navy-text);
+      cursor: pointer;
+    }
+    .input-box select:focus { outline: none; border-color: var(--teal-bright); background: white; }
+
+    .btn-find-route {
+      background: var(--teal-dark);
+      color: white;
+      border: none;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: 0.2s;
+      box-shadow: 0 4px 12px rgba(14, 77, 90, 0.25);
+    }
+    .btn-find-route:hover { background: var(--teal-main); transform: translateY(-1px); }
+
+    .btn-emergency-pill {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid #fecdd3;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-emergency-pill:hover { background: var(--danger); color: white; }
+
+    /* Interactive Hospital Map Container */
+    .map-card {
+      margin-top: 18px;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(16, 42, 67, 0.05);
+    }
+    .map-top-hint {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-size: 0.82rem; color: var(--slate-muted); flex-wrap: wrap; gap: 8px;
+    }
+    .wheelchair-label {
+      display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--navy-text); cursor: pointer;
+    }
+    .map-canvas-wrap {
+      width: 100%;
+      height: 390px;
+      background: #f8fbfc;
+      border-radius: 12px;
+      border: 1px solid #e2eef2;
+      position: relative;
+      overflow: hidden;
+    }
+    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+    /* Shortest Route Result Strip */
+    .route-result-strip {
+      margin-top: 18px;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 18px 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(16, 42, 67, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .route-result-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .check-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--teal-bright); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; font-weight: 800; flex-shrink: 0;
+    }
+    .route-title-group h3 { font-size: 1.08rem; font-weight: 800; color: var(--navy-text); margin-bottom: 6px; }
+    .breadcrumb-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .node-pill {
+      background: #e6f7f5;
+      color: var(--teal-dark);
+      border: 1px solid #99e2d8;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .arrow-sep { color: var(--teal-bright); font-weight: 800; }
+
+    .route-result-right { display: flex; align-items: center; gap: 10px; }
+    .status-badge {
+      background: #dcfce7; color: #15803d;
+      padding: 7px 14px; border-radius: 20px;
+      font-size: 0.82rem; font-weight: 700;
+    }
+    .voice-btn {
+      background: #f1f5f9; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 700; color: var(--navy-text);
+      cursor: pointer;
+    }
+    .voice-btn:hover { background: #e2e8f0; }
+
+    .user-footer {
+      background: var(--teal-dark);
+      color: white;
+      text-align: center;
+      padding: 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: auto;
+    }
+
+    /* =========================================================
+       MODALS (ADMIN LOGIN, ADD/EDIT NODE, ADD EDGE)
+    ========================================================= */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(16, 42, 67, 0.65);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .login-card {
+      background: white; width: 100%; max-width: 410px;
+      border-radius: 16px; padding: 28px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.22);
+    }
+    .login-card h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; color: var(--teal-dark); }
+    .login-card p { font-size: 0.85rem; color: var(--slate-muted); margin-bottom: 18px; }
+    .login-field { margin-bottom: 14px; }
+    .login-field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; }
+    .login-field input, .login-field select {
+      width: 100%; padding: 11px 14px; border-radius: 8px;
+      border: 1.5px solid var(--border); font-size: 0.95rem;
+    }
+    .login-actions { display: flex; gap: 10px; margin-top: 18px; }
+
+    /* =========================================================
+       ROOM 2: ADMIN INTERFACE
+    ========================================================= */
+    #adminRoom { display: none; min-height: 100vh; flex-direction: column; }
+
+    .admin-topbar {
+      background: var(--white);
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .admin-brand { display: flex; align-items: center; gap: 10px; }
+    .admin-brand h1 { font-size: 1.25rem; font-weight: 800; color: var(--navy-text); }
+    .admin-brand span { color: var(--teal-bright); font-weight: 700; }
+
+    .admin-layout { display: grid; grid-template-columns: 245px 1fr; flex: 1; }
+    @media (max-width: 850px) { .admin-layout { grid-template-columns: 1fr; } }
+
+    .admin-sidebar {
+      background: var(--teal-dark);
+      color: white;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sidebar-menu { display: flex; flex-direction: column; gap: 6px; }
+    .sidebar-item {
+      padding: 11px 14px;
+      border-radius: 8px;
+      color: #d9e2ec;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      display: flex; align-items: center; gap: 10px;
+      transition: 0.2s;
+    }
+    .sidebar-item:hover { background: rgba(255,255,255,0.1); color: white; }
+    .sidebar-item.active { background: var(--teal-bright); color: white; font-weight: 700; }
+
+    .sidebar-footer-art {
+      text-align: center;
+      padding: 16px 8px;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      font-size: 0.85rem;
+      color: #bce3eb;
+    }
+
+    .admin-main { padding: 26px 32px; background: #f4f8fa; overflow-y: auto; }
+    .admin-page-title { font-size: 1.45rem; font-weight: 800; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+
+    .admin-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    @media (max-width: 768px) { .admin-kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: white; border-radius: 12px; padding: 18px;
+      border: 1px solid var(--border); display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .kpi-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: #e6f7f5; color: var(--teal-main);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 800;
+    }
+    .kpi-info h4 { font-size: 0.95rem; font-weight: 800; color: var(--navy-text); }
+    .kpi-info p { font-size: 0.8rem; color: var(--slate-muted); }
+
+    .admin-panel-card {
+      background: white; border-radius: 12px; padding: 20px;
+      border: 1px solid var(--border); margin-bottom: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .panel-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .panel-header-row h3 { font-size: 1.05rem; font-weight: 800; }
+    .btn-add-teal {
+      background: var(--teal-main); color: white; border: none;
+      padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-add-teal:hover { background: var(--teal-dark); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { text-align: left; padding: 10px 12px; background: #f8fafc; color: var(--slate-muted); font-weight: 700; border-bottom: 1.5px solid var(--border); }
+    td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; font-weight: 600; }
+
+    .badge-edit {
+      background: var(--blue-edit-bg); color: var(--blue-edit);
+      border: none; padding: 5px 10px; border-radius: 6px;
+      font-weight: 700; font-size: 0.8rem; cursor: pointer; margin-right: 6px;
+    }
+    .badge-delete {
+      background: var(--danger-bg); color: var(--danger);
+      border: none; padding: 5px 10px; border-radius: 6px;
+      font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .badge-block {
+      background: #fef3c7; color: #b45309;
+      border: none; padding: 5px 10px; border-radius: 6px;
+      font-weight: 700; font-size: 0.8rem; cursor: pointer; margin-right: 6px;
+    }
+
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       ROOM 1: USER INTERFACE (MATCHING REFERENCE SCREENSHOT)
+  ========================================================= -->
+  <div id="userRoom">
+    <nav class="user-navbar">
+      <div class="brand-logo" onclick="setUserNav('Home')">
+        <div class="cross-icon">+</div>
+        <div class="brand-text">
+          <h1>MED ROUTE</h1>
+          <span>Hospital Navigation System</span>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <button class="nav-link active" id="navHome" onclick="setUserNav('Home')">Home</button>
+        <button class="nav-link" id="navMap" onclick="setUserNav('Map')">Map</button>
+        <button class="nav-link" id="navLocation" onclick="setUserNav('Find Location')">Find Location</button>
+        <button class="nav-link" id="navRoute" onclick="setUserNav('Get Route')">Get Route</button>
+        <button class="nav-link" id="navAbout" onclick="setUserNav('About')">About</button>
+        <button class="admin-entry-btn" onclick="openAdminLogin()">🔒 Admin Portal</button>
+      </div>
+    </nav>
+
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h2>Find your way<br>around the hospital</h2>
+          <p>Quick. Easy. Smart Navigation.</p>
+        </div>
+        <div class="hospital-building-art">
+          <div class="plus-badge">+</div>
+          <span>HOSPITAL</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Route Finder Bar & Map -->
+    <div class="user-content">
+      <div class="search-card">
+        <div class="input-box">
+          <label for="userSource">📍 From:</label>
+          <select id="userSource" onchange="drawUserCanvas()"></select>
+        </div>
+
+        <div class="input-box">
+          <label for="userDest">🏁 To:</label>
+          <select id="userDest" onchange="drawUserCanvas()"></select>
+        </div>
+
+        <button class="btn-find-route" onclick="calculateUserRoute()">
+          🔍 Find Route
+        </button>
+
+        <button class="btn-emergency-pill" onclick="triggerEmergencyRoute()">
+          🚨 Emergency
+        </button>
+      </div>
+
+      <!-- Visual Hospital Graph Canvas -->
+      <div class="map-card">
+        <div class="map-top-hint">
+          <span>💡 <strong>Tip:</strong> Left-click any room on the map to set Destination, or Right-click to set Starting Point.</span>
+          <label class="wheelchair-label">
+            <input type="checkbox" id="wheelchairToggle" onchange="recalculatePace()"> ♿ Wheelchair Pace
+          </label>
+        </div>
+        <div class="map-canvas-wrap">
+          <canvas id="userMapCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Shortest Route Result Bar -->
+      <div class="route-result-strip" id="userResultStrip">
+        <div class="route-result-left">
+          <div class="check-circle">✓</div>
+          <div class="route-title-group">
+            <h3>Shortest Route <span id="distanceSummaryText" style="font-weight:500; font-size:0.86rem; color:var(--slate-muted);"></span></h3>
+            <div class="breadcrumb-pills" id="routeBreadcrumbs">
+              <span class="node-pill">Reception</span>
+              <span class="arrow-sep">→</span>
+              <span class="node-pill">Corridor</span>
+              <span class="arrow-sep">→</span>
+              <span class="node-pill">Laboratory</span>
+              <span class="arrow-sep">→</span>
+              <span class="node-pill">ICU</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="route-result-right">
+          <span class="status-badge">✓ Route calculated</span>
+          <button class="voice-btn" onclick="speakDirections()">🔊 Voice Guide</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="user-footer">
+      💙 Med Route – Navigate with Confidence
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       ADMIN LOGIN MODAL (USER ID & PASSWORD)
+  ========================================================= -->
+  <div class="modal-backdrop" id="adminLoginModal">
+    <div class="login-card">
+      <h2>🔒 Admin Authentication</h2>
+      <p>Enter authorized hospital administrator credentials to edit locations and routes.</p>
+      <div class="login-field">
+        <label>User ID</label>
+        <input type="text" id="adminUserId" placeholder="Enter User ID">
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input type="password" id="adminPassword" placeholder="Enter Password">
+      </div>
+      <div id="loginErrorMsg" style="color:var(--danger); font-size:0.82rem; font-weight:700; display:none;">Invalid User ID or Password.</div>
+      <div class="login-actions">
+        <button class="btn-find-route" style="flex:1;" onclick="submitAdminLogin()">Login to Admin</button>
+        <button class="voice-btn" onclick="closeAdminLogin()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ROOM 2: ADMIN INTERFACE (HOSPITAL MAP MANAGEMENT)
+  ========================================================= -->
+  <div id="adminRoom">
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <div class="cross-icon" style="width:36px; height:36px; font-size:1.2rem;">+</div>
+        <h1>MED ROUTE <span>Admin</span></h1>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-size:0.88rem; font-weight:700; color:var(--slate-muted);">👤 Admin</span>
+        <button class="admin-entry-btn" onclick="logoutAdmin()">← Exit to User View</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <!-- Left Dark Teal Navigation Sidebar -->
+      <aside class="admin-sidebar">
+        <div class="sidebar-menu">
+          <button class="sidebar-item active" id="sideDash" onclick="switchAdminSection('dashboard')">⊞ Dashboard</button>
+          <button class="sidebar-item" id="sideLoc" onclick="switchAdminSection('locations')">📍 Manage Locations</button>
+          <button class="sidebar-item" id="sidePath" onclick="switchAdminSection('pathways')">🔀 Manage Pathways</button>
+          <button class="sidebar-item" id="sideMap" onclick="switchAdminSection('map')">🗺 Hospital Map</button>
+          <button class="sidebar-item" id="sideAlgo" onclick="switchAdminSection('algorithms')">⚙️ Route Algorithms</button>
+          <button class="sidebar-item" id="sideSet" onclick="switchAdminSection('settings')">🛠 Settings</button>
+        </div>
+
+        <div class="sidebar-footer-art">
+          <div style="font-size:1.8rem; margin-bottom:6px;">🏥</div>
+          <strong>Better Navigation.<br>Better Care.</strong>
+        </div>
+      </aside>
+
+      <!-- Main Admin Content Area -->
+      <main class="admin-main">
+        <h2 class="admin-page-title">⚙️ Hospital Map Management</h2>
+
+        <!-- Top 3 Summary Cards -->
+        <div class="admin-kpi-grid">
+          <div class="kpi-card" onclick="switchAdminSection('locations')" style="cursor:pointer;">
+            <div class="kpi-icon">📍</div>
+            <div class="kpi-info">
+              <h4>Locations / Nodes (<span id="kpiNodeCount">9</span>)</h4>
+              <p>Manage hospital locations</p>
+            </div>
+          </div>
+
+          <div class="kpi-card" onclick="switchAdminSection('pathways')" style="cursor:pointer;">
+            <div class="kpi-icon">🔀</div>
+            <div class="kpi-info">
+              <h4>Pathways / Edges (<span id="kpiEdgeCount">8</span>)</h4>
+              <p>Manage connections</p>
+            </div>
+          </div>
+
+          <div class="kpi-card" onclick="switchAdminSection('algorithms')" style="cursor:pointer;">
+            <div class="kpi-icon">&lt;/&gt;</div>
+            <div class="kpi-info">
+              <h4>Algorithms</h4>
+              <p id="activeAlgoLabel">Dijkstra, A*, BFS, DFS</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION A: MANAGE LOCATIONS & GRAPH PREVIEW -->
+        <div id="adminSecDashboard" class="admin-section active">
+          <div class="admin-panel-card">
+            <div class="panel-header-row">
+              <h3>☰ Manage Locations</h3>
+              <button class="btn-add-teal" onclick="openNodeModal()">+ Add New Location</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Location Name</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="locationsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="admin-panel-card">
+            <div class="panel-header-row">
+              <h3>🗺 Hospital Graph Preview</h3>
+              <span style="font-size:0.8rem; color:var(--slate-muted);">Live interactive layout preview</span>
+            </div>
+            <div class="map-canvas-wrap" style="height:340px;">
+              <canvas id="adminMapCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION B: MANAGE PATHWAYS / CORRIDORS -->
+        <div id="adminSecPathways" class="admin-section">
+          <div class="admin-panel-card">
+            <div class="panel-header-row">
+              <h3>🔀 Manage Corridors & Pathways</h3>
+              <button class="btn-add-teal" onclick="openEdgeModal()">+ Add Corridor Pathway</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>From Location</th>
+                  <th>To Location</th>
+                  <th>Distance (m)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pathwaysTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION C: ROUTE ALGORITHMS CONFIGURATION -->
+        <div id="adminSecAlgorithms" class="admin-section">
+          <div class="admin-panel-card">
+            <div class="panel-header-row">
+              <h3>⚙️ Configure Active Pathfinding Algorithm</h3>
+            </div>
+            <p style="font-size:0.88rem; color:var(--slate-muted); margin-bottom:14px;">
+              Select which graph algorithm the User Interface uses behind the scenes to compute routes.
+            </p>
+            <div style="max-width:420px;">
+              <select id="adminAlgoSelect" onchange="updatePreferredAlgorithm()" style="width:100%; padding:11px; border-radius:8px; border:1.5px solid var(--border); font-weight:700;">
+                <option value="Dijkstra">Dijkstra's Algorithm (Shortest Distance)</option>
+                <option value="AStar">A* Search (Heuristic Spatial Shortest Path)</option>
+                <option value="BFS">BFS (Breadth-First Search — Fewest Turns)</option>
+                <option value="DFS">DFS (Depth-First Search — Traversal)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION D: SETTINGS & BACKUP -->
+        <div id="adminSecSettings" class="admin-section">
+          <div class="admin-panel-card">
+            <div class="panel-header-row">
+              <h3>🛠 Hospital Configuration & Backup</h3>
+            </div>
+            <p style="font-size:0.88rem; color:var(--slate-muted); margin-bottom:16px;">
+              Export the customized hospital graph layout as JSON or reset to the default hospital blueprint.
+            </p>
+            <button class="btn-add-teal" onclick="exportConfigJson()">⬇️ Export Hospital Layout (.JSON)</button>
+            <button class="badge-delete" style="padding:9px 16px; margin-left:10px;" onclick="location.reload()">Reset Default Map</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT LOCATION MODAL -->
+  <div class="modal-backdrop" id="nodeEditorModal">
+    <div class="login-card">
+      <h2 id="nodeModalTitle">Add New Location</h2>
+      <p>Define the department name, category type, and map coordinates.</p>
+      <input type="hidden" id="editOldNodeName">
+      <div class="login-field">
+        <label>Location Name</label>
+        <input type="text" id="modalNodeName" placeholder="e.g., Cardiology">
+      </div>
+      <div class="login-field">
+        <label>Location Type</label>
+        <select id="modalNodeType">
+          <option value="Department">Department</option>
+          <option value="Service">Service</option>
+          <option value="Entry Point">Entry Point</option>
+          <option value="Pathway">Pathway</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="login-field">
+          <label>Map X (60 - 800)</label>
+          <input type="number" id="modalNodeX" value="430">
+        </div>
+        <div class="login-field">
+          <label>Map Y (50 - 350)</label>
+          <input type="number" id="modalNodeY" value="260">
+        </div>
+      </div>
+      <div class="login-actions">
+        <button class="btn-find-route" style="flex:1;" onclick="saveNodeFromModal()">Save Location</button>
+        <button class="voice-btn" onclick="document.getElementById('nodeEditorModal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT PATHWAY MODAL -->
+  <div class="modal-backdrop" id="edgeEditorModal">
+    <div class="login-card">
+      <h2>Connect Pathway / Corridor</h2>
+      <p>Link two hospital locations with a walking distance in meters.</p>
+      <div class="login-field">
+        <label>From Location</label>
+        <select id="modalEdgeFrom"></select>
+      </div>
+      <div class="login-field">
+        <label>To Location</label>
+        <select id="modalEdgeTo"></select>
+      </div>
+      <div class="login-field">
+        <label>Distance (Meters)</label>
+        <input type="number" id="modalEdgeWeight" value="15" min="1">
+      </div>
+      <div class="login-actions">
+        <button class="btn-find-route" style="flex:1;" onclick="saveEdgeFromModal()">Save Pathway</button>
+        <button class="voice-btn" onclick="document.getElementById('edgeEditorModal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default nodes arranged cleanly matching your reference blueprint
+    const fallbackNodes = [
+      { name: "Entrance",   type: "Entry Point", x: 140, y: 80 },
+      { name: "Reception",  type: "Service",     x: 140, y: 200 },
+      { name: "Emergency",  type: "Department",  x: 140, y: 320 },
+      { name: "OPD",        type: "Department",  x: 430, y: 80 },
+      { name: "Corridor",   type: "Pathway",     x: 430, y: 200 },
+      { name: "Radiology",  type: "Department",  x: 430, y: 320 },
+      { name: "ICU",        type: "Department",  x: 720, y: 80 },
+      { name: "Laboratory", type: "Department",  x: 720, y: 200 },
+      { name: "Pharmacy",   type: "Service",     x: 720, y: 320 }
+    ];
+
+    const fallbackEdges = [
+      { from: "Entrance", to: "Reception", weight: 10, isBlocked: false },
+      { from: "Reception", to: "Emergency", weight: 20, isBlocked: false },
+      { from: "Reception", to: "Corridor", weight: 15, isBlocked: false },
+      { from: "OPD", to: "Corridor", weight: 25, isBlocked: false },
+      { from: "Corridor", to: "Radiology", weight: 20, isBlocked: false },
+      { from: "Corridor", to: "Laboratory", weight: 30, isBlocked: false },
+      { from: "Laboratory", to: "ICU", weight: 15, isBlocked: false },
+      { from: "Laboratory", to: "Pharmacy", weight: 15, isBlocked: false }
+    ];
+
+    let graphNodes = [...fallbackNodes];
+    let graphEdges = [...fallbackEdges];
+    let activeRoute = ["Reception", "Corridor", "Laboratory", "ICU"];
+    let lastDistance = 60;
+    let preferredAlgorithm = "Dijkstra";
+    let pulseProgress = 0;
+
+    const nodeIcons = {
+      "Entrance": "🚪", "Reception": "💁", "Emergency": "🚑",
+      "OPD": "🩺", "Corridor": "🏥", "Radiology": "🩻",
+      "ICU": "🛏️", "Laboratory": "🔬", "Pharmacy": "💊"
+    };
+
+    // --- INITIAL LOAD ---
+    async function fetchGraphData() {
+      try {
+        const res = await fetch('/api/graph-data');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.nodes && data.nodes.length > 0) graphNodes = data.nodes;
+          if (data.edges && data.edges.length > 0) graphEdges = data.edges;
+        }
+      } catch (e) {
+        console.warn("Using default layout:", e);
+      }
+      populateAllDropdowns();
+      renderAdminTables();
+      resizeAllCanvases();
+      renderBreadcrumbs(activeRoute, lastDistance);
+    }
+
+    function populateAllDropdowns() {
+      const sorted = [...graphNodes].sort((a, b) => a.name.localeCompare(b.name));
+      const selectors = ["userSource", "userDest", "modalEdgeFrom", "modalEdgeTo"];
+      selectors.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = "";
+        sorted.forEach(n => el.add(new Option(n.name, n.name)));
+        if (sorted.some(n => n.name === prev)) el.value = prev;
+      });
+
+      if (!document.getElementById("userSource").value && sorted.some(n => n.name === "Reception"))
+        document.getElementById("userSource").value = "Reception";
+      if (!document.getElementById("userDest").value && sorted.some(n => n.name === "ICU"))
+        document.getElementById("userDest").value = "ICU";
+    }
+
+    // --- USER NAVIGATION & ROUTE FINDING ---
+    function setUserNav(tab) {
+      document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+      if (tab === 'Home') document.getElementById('navHome').classList.add('active');
+      if (tab === 'Map') { document.getElementById('navMap').classList.add('active'); document.getElementById('userMapCanvas').scrollIntoView({ behavior: 'smooth' }); }
+      if (tab === 'Find Location') { document.getElementById('navLocation').classList.add('active'); document.getElementById('userSource').focus(); }
+      if (tab === 'Get Route') { document.getElementById('navRoute').classList.add('active'); calculateUserRoute(); }
+      if (tab === 'About') {
+        document.getElementById('navAbout').classList.add('active');
+        alert("Med Route: Hospital Navigation System\n\nHelps patients, visitors, and staff find hospital departments quickly with visual floor plans and voice directions.");
+      }
+    }
+
+    async function calculateUserRoute() {
+      const source = document.getElementById("userSource").value;
+      const destination = document.getElementById("userDest").value;
+
+      try {
+        const res = await fetch('/api/route', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source, destination, algorithm: preferredAlgorithm })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "No route available between selected locations.");
+          return;
+        }
+
+        activeRoute = data.path;
+        lastDistance = data.distance;
+        renderBreadcrumbs(data.path, data.distance);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function triggerEmergencyRoute() {
+      if (graphNodes.some(n => n.name === "Emergency")) {
+        document.getElementById("userDest").value = "Emergency";
+        calculateUserRoute();
+      }
+    }
+
+    function recalculatePace() {
+      renderBreadcrumbs(activeRoute, lastDistance);
+    }
+
+    function renderBreadcrumbs(path, distance) {
+      const container = document.getElementById("routeBreadcrumbs");
+      container.innerHTML = "";
+      path.forEach((step, i) => {
+        const pill = document.createElement("span");
+        pill.className = "node-pill";
+        pill.textContent = step;
+        container.appendChild(pill);
+
+        if (i < path.length - 1) {
+          const arr = document.createElement("span");
+          arr.className = "arrow-sep";
+          arr.textContent = "→";
+          container.appendChild(arr);
+        }
+      });
+      const isWheelchair = document.getElementById("wheelchairToggle").checked;
+      const speed = isWheelchair ? 50 : 70; // meters per minute
+      const mins = Math.max(1, Math.round(distance / speed));
+      document.getElementById("distanceSummaryText").textContent = `(${distance}m • ~${mins} min ${isWheelchair ? 'accessible ' : ''}walk)`;
+    }
+
+    function speakDirections() {
+      if (!('speechSynthesis' in window) || activeRoute.length === 0) return;
+      const msg = `Starting at ${activeRoute[0]}. Follow through ${activeRoute.slice(1, -1).join(', then ')}, to reach ${activeRoute[activeRoute.length - 1]}. Total walking distance is ${lastDistance} meters.`;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(msg));
+    }
+
+    // --- ORTHOGONAL HOSPITAL GRAPH RENDERING ---
+    function drawGraphOnCanvas(canvasId, highlightPath, animateTracer = false) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const scaleX = canvas.width / 880;
+      const scaleY = canvas.height / 560;
+
+      // Clean architectural grid
+      ctx.strokeStyle = "#eef5f7";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+      const nodeMap = {};
+      graphNodes.forEach(n => { nodeMap[n.name] = { x: n.x * scaleX, y: n.y * scaleY, type: n.type }; });
+
+      // Draw Corridors (Edges)
+      graphEdges.forEach(e => {
+        const p1 = nodeMap[e.from];
+        const p2 = nodeMap[e.to];
+        if (!p1 || !p2) return;
+
+        const inRoute = isEdgeActive(e.from, e.to, highlightPath);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+
+        if (e.isBlocked) {
+          ctx.strokeStyle = "#e11d48";
+          ctx.lineWidth = 4;
+          ctx.setLineDash([6, 6]);
+        } else if (inRoute) {
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 6;
+          ctx.setLineDash([]);
+        } else {
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([]);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Draw Animated Moving Pulse on User Map
+      if (animateTracer && highlightPath && highlightPath.length >= 2) {
+        const segs = highlightPath.length - 1;
+        const idx = Math.min(Math.floor(pulseProgress * segs), segs - 1);
+        const segProg = (pulseProgress * segs) - idx;
+        const p1 = nodeMap[highlightPath[idx]];
+        const p2 = nodeMap[highlightPath[idx + 1]];
+        if (p1 && p2) {
+          const px = p1.x + (p2.x - p1.x) * segProg;
+          const py = p1.y + (p2.y - p1.y) * segProg;
+          ctx.beginPath();
+          ctx.arc(px, py, 7, 0, Math.PI * 2);
+          ctx.fillStyle = "#0e4d5a";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        }
+      }
+
+      // Draw Location Boxes (Nodes)
+      Object.entries(nodeMap).forEach(([name, pt]) => {
+        const inRoute = highlightPath.includes(name);
+        const boxW = 144;
+        const boxH = 44;
+        const bx = pt.x - boxW / 2;
+        const by = pt.y - boxH / 2;
+
+        ctx.beginPath();
+        roundRect(ctx, bx, by, boxW, boxH, 10);
+
+        if (inRoute) {
+          ctx.fillStyle = "#a7f3d0";
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 2.5;
+        } else {
+          ctx.fillStyle = "#e2eef2";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1.5;
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        const icon = nodeIcons[name] || "🏥";
+        ctx.font = "bold 13px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = "#102a43";
+        ctx.textAlign = "center";
+        ctx.fillText(`${icon}  ${name}`, pt.x, pt.y + 5);
+      });
+    }
+
+    function isEdgeActive(u, v, path) {
+      if (!path || path.length < 2) return false;
+      for (let i = 0; i < path.length - 1; i++) {
+        if ((path[i] === u && path[i + 1] === v) || (path[i] === v && path[i + 1] === u)) return true;
+      }
+      return false;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawUserCanvas() { drawGraphOnCanvas("userMapCanvas", activeRoute, true); }
+    function drawAdminCanvas() { drawGraphOnCanvas("adminMapCanvas", [], false); }
+
+    function animationLoop() {
+      pulseProgress += 0.006;
+      if (pulseProgress > 1) pulseProgress = 0;
+      if (document.getElementById("userRoom").style.display !== "none") {
+        drawUserCanvas();
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    function resizeAllCanvases() {
+      ["userMapCanvas", "adminMapCanvas"].forEach(id => {
+        const c = document.getElementById(id);
+        if (c && c.parentElement.clientWidth > 0) {
+          c.width = c.parentElement.clientWidth;
+          c.height = c.parentElement.clientHeight;
+        }
+      });
+      drawUserCanvas();
+      drawAdminCanvas();
+    }
+    window.addEventListener("resize", resizeAllCanvases);
+
+    // Click room on map: Left-click = Destination, Right-click = Source
+    const uCanvas = document.getElementById("userMapCanvas");
+    uCanvas.addEventListener("click", (e) => handleMapPick(e, "userDest"));
+    uCanvas.addEventListener("contextmenu", (e) => { e.preventDefault(); handleMapPick(e, "userSource"); });
+
+    function handleMapPick(e, selectId) {
+      const rect = uCanvas.getBoundingClientRect();
+      const scaleX = uCanvas.width / 880;
+      const scaleY = uCanvas.height / 400;
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+
+      for (const n of graphNodes) {
+        if (Math.abs(n.x * scaleX - cx) <= 72 && Math.abs(n.y * scaleY - cy) <= 22) {
+          document.getElementById(selectId).value = n.name;
+          calculateUserRoute();
+          break;
+        }
+      }
+    }
+
+    // --- ADMIN LOGIN & ROOM SWITCHING ---
+    function openAdminLogin() {
+      document.getElementById("loginErrorMsg").style.display = "none";
+      document.getElementById("adminLoginModal").style.display = "flex";
+    }
+    function closeAdminLogin() {
+      document.getElementById("adminLoginModal").style.display = "none";
+    }
+
+    async function submitAdminLogin() {
+      const userId = document.getElementById("adminUserId").value.trim();
+      const password = document.getElementById("adminPassword").value.trim();
+
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, password })
+        });
+        if (res.ok) {
+          closeAdminLogin();
+          document.getElementById("userRoom").style.display = "none";
+          document.getElementById("adminRoom").style.display = "flex";
+          resizeAllCanvases();
+        } else {
+          document.getElementById("loginErrorMsg").style.display = "block";
+        }
+      } catch (e) {
+        if (userId === "admin" && password === "admin123") {
+          closeAdminLogin();
+          document.getElementById("userRoom").style.display = "none";
+          document.getElementById("adminRoom").style.display = "flex";
+          resizeAllCanvases();
+        } else {
+          document.getElementById("loginErrorMsg").style.display = "block";
+        }
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("adminRoom").style.display = "none";
+      document.getElementById("userRoom").style.display = "flex";
+      resizeAllCanvases();
+    }
+
+    function switchAdminSection(sec) {
+      document.querySelectorAll(".sidebar-item").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".admin-section").forEach(s => s.classList.remove("active"));
+
+      if (sec === "dashboard" || sec === "locations" || sec === "map") {
+        document.getElementById(sec === "locations" ? "sideLoc" : (sec === "map" ? "sideMap" : "sideDash")).classList.add("active");
+        document.getElementById("adminSecDashboard").classList.add("active");
+        resizeAllCanvases();
+      } else if (sec === "pathways") {
+        document.getElementById("sidePath").classList.add("active");
+        document.getElementById("adminSecPathways").classList.add("active");
+      } else if (sec === "algorithms") {
+        document.getElementById("sideAlgo").classList.add("active");
+        document.getElementById("adminSecAlgorithms").classList.add("active");
+      } else if (sec === "settings") {
+        document.getElementById("sideSet").classList.add("active");
+        document.getElementById("adminSecSettings").classList.add("active");
+      }
+    }
+
+    // --- ADMIN CRUD OPERATIONS ---
+    function renderAdminTables() {
+      document.getElementById("kpiNodeCount").textContent = graphNodes.length;
+      document.getElementById("kpiEdgeCount").textContent = graphEdges.length;
+
+      const locBody = document.getElementById("locationsTableBody");
+      locBody.innerHTML = "";
+      graphNodes.forEach(n => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${n.name}</td>
+          <td>${n.type}</td>
+          <td>
+            <button class="badge-edit" onclick="openNodeModal('${n.name}')">✏️ Edit</button>
+            <button class="badge-delete" onclick="deleteLocation('${n.name}')">🗑️ Delete</button>
+          </td>
+        `;
+        locBody.appendChild(tr);
+      });
+
+      const pathBody = document.getElementById("pathwaysTableBody");
+      pathBody.innerHTML = "";
+      graphEdges.forEach(e => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${e.from}</td>
+          <td>${e.to}</td>
+          <td>${e.weight} m</td>
+          <td>${e.isBlocked ? '<span style="color:var(--danger);">Blocked (Maintenance)</span>' : '<span style="color:#15803d;">Active</span>'}</td>
+          <td>
+            <button class="badge-block" onclick="toggleBlockEdge('${e.from}', '${e.to}', ${!e.isBlocked})">${e.isBlocked ? 'Unblock' : 'Block'}</button>
+            <button class="badge-delete" onclick="deleteEdge('${e.from}', '${e.to}')">🗑️ Delete</button>
+          </td>
+        `;
+        pathBody.appendChild(tr);
+      });
+    }
+
+    function openNodeModal(existingName = null) {
+      document.getElementById("nodeEditorModal").style.display = "flex";
+      if (existingName) {
+        const node = graphNodes.find(n => n.name === existingName);
+        document.getElementById("nodeModalTitle").textContent = "Edit Location";
+        document.getElementById("editOldNodeName").value = existingName;
+        document.getElementById("modalNodeName").value = node.name;
+        document.getElementById("modalNodeType").value = node.type;
+        document.getElementById("modalNodeX").value = node.x;
+        document.getElementById("modalNodeY").value = node.y;
+      } else {
+        document.getElementById("nodeModalTitle").textContent = "Add New Location";
+        document.getElementById("editOldNodeName").value = "";
+        document.getElementById("modalNodeName").value = "";
+        document.getElementById("modalNodeType").value = "Department";
+        document.getElementById("modalNodeX").value = 430;
+        document.getElementById("modalNodeY").value = 260;
+      }
+    }
+
+    async function saveNodeFromModal() {
+      const oldName = document.getElementById("editOldNodeName").value;
+      const name = document.getElementById("modalNodeName").value.trim();
+      const type = document.getElementById("modalNodeType").value;
+      const x = parseFloat(document.getElementById("modalNodeX").value) || 300;
+      const y = parseFloat(document.getElementById("modalNodeY").value) || 200;
+
+      if (!name) { alert("Location name is required."); return; }
+
+      await fetch('/api/add-node', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, type, x, y, oldName: oldName || null })
+      });
+
+      document.getElementById("nodeEditorModal").style.display = "none";
+      await fetchGraphData();
+    }
+
+    async function deleteLocation(name) {
+      if (!confirm(`Delete '${name}' and all its connected pathways?`)) return;
+      await fetch(`/api/delete-node/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      await fetchGraphData();
+    }
+
+    function openEdgeModal() {
+      document.getElementById("edgeEditorModal").style.display = "flex";
+    }
+
+    async function saveEdgeFromModal() {
+      const from = document.getElementById("modalEdgeFrom").value;
+      const to = document.getElementById("modalEdgeTo").value;
+      const weight = parseFloat(document.getElementById("modalEdgeWeight").value) || 15;
+
+      if (from === to) { alert("Please choose two different locations."); return; }
+
+      await fetch('/api/add-edge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to, weight, isBlocked: false })
+      });
+
+      document.getElementById("edgeEditorModal").style.display = "none";
+      await fetchGraphData();
+    }
+
+    async function toggleBlockEdge(from, to, isBlocked) {
+      await fetch('/api/toggle-block-edge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to, isBlocked })
+      });
+      await fetchGraphData();
+    }
+
+    async function deleteEdge(from, to) {
+      if (!confirm(`Remove pathway between ${from} and ${to}?`)) return;
+      await fetch('/api/delete-edge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to })
+      });
+      await fetchGraphData();
+    }
+
+    function updatePreferredAlgorithm() {
+      preferredAlgorithm = document.getElementById("adminAlgoSelect").value;
+      document.getElementById("activeAlgoLabel").textContent = `Active: ${preferredAlgorithm}`;
+    }
+
+    function exportConfigJson() {
+      const blob = new Blob([JSON.stringify({ nodes: graphNodes, edges: graphEdges }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "MedRoute_Hospital_Layout.json";
+      a.click();
+    }
+
+    // Boot
+    fetchGraphData();
+    animationLoop();
+  </script>
+</body>
+</html>
